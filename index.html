@@ -1,1289 +1,785 @@
 <!DOCTYPE html>
-<html lang="ja" class="dark">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>RAP FLOW LAB | K-POPラップ＆カラオケ・フロウ可視化</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fonts: Inter, Noto Sans JP, Noto Sans KR -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans JP"', '"Noto Sans KR"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            kr: ['"Noto Sans KR"', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RAP FLOW LAB</title>
   <style>
-    /* iOS Safari safe-area and touch optimization */
-    * {
-      -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(env(safe-area-inset-bottom) + 28px);
-      overscroll-behavior-y: none;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    :root {
+      --bg: #0c0d12;
+      --panel: #161822;
+      --panel-2: #1f2333;
+      --text: #f3f5fa;
+      --muted: #9aa2b8;
+      --accent: #7c5cff;
+      --accent-2: #00d2ff;
+      --ok: #20c997;
+      --warn: #ffb020;
+      --border: rgba(255, 255, 255, 0.1);
     }
 
-    /* Flow token visual styles */
-    .flow-token {
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 14px 14px 96px;
     }
-    .flow-token:active {
-      transform: scale(0.95);
+
+    .app { max-width: 760px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .pitch-up {
-      transform: translateY(-6px);
-      background-color: rgba(244, 63, 94, 0.16);
-      border-color: rgba(244, 63, 94, 0.55);
+
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .pitch-down {
-      transform: translateY(4px);
-      background-color: rgba(56, 189, 248, 0.14);
-      border-color: rgba(56, 189, 248, 0.5);
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(124, 92, 255, 0.22);
+      color: #c8baff;
+      border: 1px solid rgba(124, 92, 255, 0.45);
     }
-    .pitch-flat {
-      background-color: rgba(39, 39, 42, 0.85);
-      border-color: rgba(82, 82, 91, 0.5);
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
-    .stress-word {
-      color: #facc15;
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
-      text-underline-offset: 4px;
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 8px;
     }
-    @keyframes pulseFlash {
-      0% { transform: scale(1.35); box-shadow: 0 0 12px rgba(244, 63, 94, 0.9); }
-      100% { transform: scale(1); box-shadow: none; }
+
+    .row:last-child { margin-bottom: 0; }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="url"],
+    textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
     }
-    .beat-active {
-      background-color: #f43f5e !important;
-      animation: pulseFlash 0.14s ease-out;
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
     }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .flex-1 { flex: 1 1 180px; }
+    .w-bpm { width: 104px; flex: 0 0 auto; }
+
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #5b43e6);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    button.accent {
+      background: linear-gradient(135deg, #0099cc, var(--accent-2));
+      border-color: transparent;
+      color: #06131a;
+    }
+
+    button.active {
+      outline: 2px solid var(--ok);
+      background: rgba(32, 201, 151, 0.16);
+    }
+
+    button.danger {
+      background: rgba(255, 82, 82, 0.14);
+      border-color: rgba(255, 82, 82, 0.35);
+      color: #ff9a9a;
+    }
+
+    .status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    .metro-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #3a4058;
+      display: inline-block;
+      transition: transform 0.08s ease, background 0.08s ease;
+    }
+
+    .metro-dot.beat {
+      background: var(--ok);
+      transform: scale(1.35);
+      box-shadow: 0 0 12px var(--ok);
+    }
+
+    .metro-dot.accent-beat {
+      background: var(--warn);
+      transform: scale(1.45);
+      box-shadow: 0 0 14px var(--warn);
+    }
+
+    .line-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .line-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .token {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 9px;
+      padding: 6px 8px;
+      user-select: none;
+      cursor: pointer;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .token.up { border-color: rgba(0, 210, 255, 0.65); background: rgba(0, 210, 255, 0.12); }
+    .token.down { border-color: rgba(255, 176, 32, 0.65); background: rgba(255, 176, 32, 0.12); }
+    .token.strong { box-shadow: inset 0 -2px 0 var(--ok); font-weight: 700; }
+    .token.cut { border-right: 3px solid #ff5e7e; padding-right: 10px; margin-right: 4px; }
+    .token.rhyme { background: rgba(124, 92, 255, 0.25); border-color: rgba(176, 152, 255, 0.8); }
+
+    .tok-pitch { font-size: 0.72rem; color: var(--accent-2); }
+    .tok-orig { font-size: 0.96rem; }
+    .tok-kana { font-size: 0.75rem; color: #d5dbf0; }
+    body.hide-kana .tok-kana { display: none; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 80vh;
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .song-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      margin-bottom: 8px;
+    }
+
+    .help { font-size: 0.78rem; color: var(--muted); }
   </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen antialiased selection:bg-violet-500 selection:text-white">
-
-  <div class="max-w-xl mx-auto px-4 pt-3 flex flex-col gap-3.5">
-
-    <!-- Header -->
-    <header class="flex items-center justify-between gap-2 py-1">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-600 to-rose-500 flex items-center justify-center text-white font-extrabold text-base shadow-md shrink-0">
-          RF
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-base font-extrabold tracking-tight truncate">RAP FLOW LAB</h1>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/40 shrink-0">
-              Safari Web App
-            </span>
-          </div>
-          <p class="text-[11px] text-zinc-400 truncate">K-POPラップ＆カラオケ発音・フロウ可視化</p>
-        </div>
+<body>
+  <div class="app">
+    <header>
+      <h1>🎤 RAP FLOW LAB <span class="badge">LRCLIB + K-POP</span></h1>
+      <div class="row" style="margin:0;">
+        <button id="toggleKanaBtn" type="button">カナ表示: ON</button>
+        <button id="copyFlowBtn" type="button">📋 コピー</button>
       </div>
-
-      <!-- Focus / Practice View Toggle -->
-      <button
-        id="focusModeBtn"
-        type="button"
-        class="px-3 py-2 rounded-xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 active:scale-95 transition shrink-0"
-      >
-        🎤 練習集中表示
-      </button>
     </header>
 
-    <!-- Collapsible Setup Panels (Hidden in Focus Mode) -->
-    <div id="setupPanels" class="flex flex-col gap-3.5">
-
-      <!-- 1. Song Management Bar -->
-      <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3.5 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">曲データ管理 (1曲ごと保存)</span>
-          <span id="savedCountBadge" class="text-[11px] text-emerald-400 font-semibold">保存曲: 0件</span>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <!-- 16px+ prevents iOS Safari auto-zoom -->
-          <input
-            id="songTitleInput"
-            type="text"
-            placeholder="曲名・アーティスト名を入力..."
-            class="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 focus:border-violet-500 rounded-xl px-3 py-2.5 text-base font-semibold text-white placeholder-zinc-500 outline-none transition"
-          />
-          <button
-            id="saveSongBtn"
-            type="button"
-            class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 active:scale-95 transition shrink-0"
-          >
-            💾 保存
-          </button>
-          <button
-            id="toggleSongListBtn"
-            type="button"
-            class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700 active:scale-95 transition shrink-0"
-          >
-            📂 曲一覧
-          </button>
-        </div>
-
-        <!-- Saved Songs Drawer/List -->
-        <div id="savedSongsPanel" class="hidden mt-3 pt-3 border-t border-zinc-800 flex flex-col gap-2">
-          <div class="text-xs font-semibold text-zinc-400">保存済みの曲（タップで読込）</div>
-          <div id="savedSongsList" class="flex flex-col gap-1.5 max-h-48 overflow-y-auto"></div>
-        </div>
-
-        <!-- Quick New & Sample Chips -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mt-3 pt-2.5 border-t border-zinc-800/80">
-          <button
-            id="newSongBtn"
-            type="button"
-            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-violet-600/20 hover:bg-violet-600/30 text-violet-300 border border-violet-500/40 active:scale-95 transition"
-          >
-            ＋ 新規曲
-          </button>
-          <div id="sampleChips" class="flex items-center gap-2"></div>
-        </div>
-      </section>
-
-      <!-- 2. Music Streaming Quick Launch & URL -->
-      <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3.5 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">🎧 音楽ストリーミング連携</span>
-          <button
-            id="openRefUrlBtn"
-            type="button"
-            class="text-[11px] font-bold text-violet-400 hover:text-violet-300 underline underline-offset-2"
-          >
-            🔗 保存URLを開く
-          </button>
-        </div>
-
-        <input
-          id="refUrlInput"
-          type="url"
-          placeholder="曲の共有URL（Apple Music / Spotify / YouTube Music）を貼付"
-          class="w-full bg-zinc-950 border border-zinc-800 focus:border-violet-500 rounded-xl px-3 py-2 text-base text-zinc-200 placeholder-zinc-600 outline-none mb-2.5 transition"
-        />
-
-        <div class="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            data-stream="apple"
-            class="stream-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-zinc-800/90 hover:bg-zinc-700 text-zinc-100 border border-zinc-700/80 active:scale-95 transition truncate"
-          >
-            Apple Music
-          </button>
-          <button
-            type="button"
-            data-stream="spotify"
-            class="stream-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-zinc-800/90 hover:bg-zinc-700 text-zinc-100 border border-zinc-700/80 active:scale-95 transition truncate"
-          >
-            Spotify
-          </button>
-          <button
-            type="button"
-            data-stream="ytmusic"
-            class="stream-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-zinc-800/90 hover:bg-zinc-700 text-zinc-100 border border-zinc-700/80 active:scale-95 transition truncate"
-          >
-            YT Music
-          </button>
-        </div>
-      </section>
-
-      <!-- 3. Lyrics Input & Practice Tools -->
-      <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3.5 shadow-sm">
-        <div class="flex items-center justify-between mb-1.5">
-          <label for="lyricsInput" class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-            歌詞入力（韓国語・日本語・英語 / 「/」で区切り指定可）
-          </label>
-          <button
-            id="clearLyricsBtn"
-            type="button"
-            class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-rose-950/60 text-zinc-300 hover:text-rose-300 active:scale-95 transition"
-          >
-            クリア
-          </button>
-        </div>
-
-        <textarea
-          id="lyricsInput"
-          rows="3"
-          placeholder="例：이 밤을 찢어놔 / 볼륨을 더 키워봐&#10;멈추지 마 / 끝까지 가자 Yeah!"
-          class="w-full bg-zinc-950/70 border border-zinc-800/90 focus:border-violet-500 rounded-xl p-3 text-base font-kr text-white placeholder-zinc-600 outline-none resize-none leading-relaxed transition"
-        ></textarea>
-
-        <!-- Read-aloud & BPM Metronome Bar -->
-        <div class="mt-3 pt-3 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <button
-              id="speakBtn"
-              type="button"
-              class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-500 text-white shadow-sm active:scale-95 transition flex items-center gap-1.5"
-            >
-              <span id="speakIcon">🔊</span>
-              <span id="speakLabel">読み上げ</span>
-            </button>
-
-            <button
-              type="button"
-              data-rate="1.05"
-              class="rate-pill px-2.5 py-2 rounded-xl text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/40 transition"
-            >
-              標準
-            </button>
-            <button
-              type="button"
-              data-rate="0.65"
-              class="rate-pill px-2.5 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-400 border border-zinc-700 transition"
-            >
-              ゆっくり
-            </button>
-          </div>
-
-          <!-- BPM & Metronome -->
-          <div class="flex items-center gap-1.5 bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5">
-            <span id="beatPulse" class="w-2.5 h-2.5 rounded-full bg-zinc-700 inline-block"></span>
-            <span class="text-[11px] font-bold text-zinc-400">BPM</span>
-            <input
-              id="bpmInput"
-              type="number"
-              min="50"
-              max="220"
-              value="128"
-              class="w-12 bg-zinc-900 border border-zinc-800 rounded-lg px-1.5 py-1 text-sm font-extrabold text-center text-white outline-none"
-            />
-            <button
-              id="tapBpmBtn"
-              type="button"
-              class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-100 active:scale-95 transition"
-            >
-              TAP
-            </button>
-            <button
-              id="metroToggleBtn"
-              type="button"
-              class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 active:scale-95 transition"
-            >
-              ▶ Beat
-            </button>
-          </div>
-        </div>
-      </section>
-
-    </div>
-
-    <!-- 4. Flow & Karaoke Visualization Board -->
-    <section class="bg-zinc-900/95 border border-zinc-800 rounded-2xl p-4 shadow-md flex flex-col gap-3">
-      <!-- Legend -->
-      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] text-zinc-400">
-        <span><strong class="text-rose-400">↗</strong> 上げ</span>
-        <span><strong class="text-zinc-300">→</strong> キープ</span>
-        <span><strong class="text-sky-400">↘</strong> 落とし</span>
-        <span><strong class="text-yellow-400 underline underline-offset-2">文字</strong> 強アクセント</span>
-        <span><strong class="text-violet-400">/</strong> 区切り</span>
-        <span><strong class="text-violet-300">カナ</strong> 韓国語発音</span>
+    <!-- 曲名・保存・呼び出し -->
+    <section class="card">
+      <div class="row">
+        <input id="songTitle" class="flex-1" type="text" placeholder="曲名・パート名（例: DRIP Verse 1）" />
+        <button id="saveSongBtn" class="primary" type="button">💾 保存</button>
+        <button id="openSongsBtn" type="button">📂 曲一覧</button>
+        <button id="newSongBtn" type="button">＋ 新規</button>
       </div>
 
-      <!-- Tap Action Mode & Katakana Toggle -->
-      <div class="flex flex-wrap items-center gap-1.5 pb-2.5 border-b border-zinc-800/90">
-        <button
-          type="button"
-          data-tapmode="pitch"
-          class="tapmode-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-violet-600 text-white active:scale-95 transition"
-        >
-          タップ：上げ下げ
-        </button>
-        <button
-          type="button"
-          data-tapmode="stress"
-          class="tapmode-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 active:scale-95 transition"
-        >
-          タップ：アクセント
-        </button>
-        <button
-          type="button"
-          data-tapmode="slash"
-          class="tapmode-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 active:scale-95 transition"
-        >
-          タップ：区切り(/)
-        </button>
-
-        <button
-          id="kanaToggleBtn"
-          type="button"
-          class="px-2.5 py-2 rounded-xl text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/40 active:scale-95 transition"
-        >
-          カナ: ON
-        </button>
-
-        <button
-          id="copyFormattedBtn"
-          type="button"
-          class="ml-auto px-3 py-2 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-white text-zinc-900 active:scale-95 transition"
-        >
-          コピー
-        </button>
+      <!-- 歌詞自動取得（LRCLIB） -->
+      <div class="row">
+        <input id="artistInput" class="flex-1" type="text" placeholder="アーティスト名（例: BABYMONSTER）" />
+        <button id="fetchLyricsBtn" class="accent" type="button">🔍 歌詞を自動取得</button>
+        <button id="clearLyricsBtn" type="button">クリア</button>
       </div>
-
-      <!-- Dynamic Flow Lines Container -->
-      <div id="flowBoard" class="flex flex-col gap-3.5 min-h-[140px] py-1"></div>
-
-      <!-- Applied Phonological Rules Badges -->
-      <div id="phonologyBadges" class="hidden flex-wrap items-center gap-1.5 pt-2 border-t border-zinc-800/80"></div>
+      <div id="lyricsFetchStatus" class="status">
+        曲名＋アーティスト名でLRCLIBから歌詞を取得できます（未登録曲はそのまま貼り付けOK）。
+      </div>
     </section>
 
+    <!-- 歌詞入力・BPMメトロノーム・参考URL -->
+    <section class="card">
+      <div class="row">
+        <span class="metro-dot" id="metroDot"></span>
+        <label class="help" for="bpmInput">BPM</label>
+        <input id="bpmInput" class="w-bpm" type="number" min="50" max="220" value="120" />
+        <button id="metroBtn" type="button">🥁 メトロノーム</button>
+        <input id="refUrlInput" class="flex-1" type="url" placeholder="参考URL（YouTube / Apple Music など任意）" />
+        <button id="openRefBtn" type="button">↗ 開く</button>
+      </div>
+
+      <textarea id="lyricsInput" placeholder="ここに歌詞（韓国語・英語・日本語）を入力するか、上の「🔍 歌詞を自動取得」を押してください。"></textarea>
+
+      <div class="row" style="margin-top:8px;">
+        <button id="modePitchBtn" type="button" class="active">音程(→/↗/↘)</button>
+        <button id="modeStrongBtn" type="button">強アクセント</button>
+        <button id="modeCutBtn" type="button">区切り(/)</button>
+        <button id="modeRhymeBtn" type="button">押韻(ライム)</button>
+        <button id="resetMarksBtn" type="button" class="danger">調整リセット</button>
+      </div>
+      <div class="help">
+        単語・ブロックをタップすると選択中モードで調整できます。保存は端末のブラウザ（localStorage）に曲ごとに残ります。
+      </div>
+    </section>
+
+    <!-- フロウ＆発音変化プレビュー -->
+    <section class="card">
+      <div id="flowContainer"></div>
+      <div id="statusBar" class="status">準備完了</div>
+    </section>
   </div>
 
-  <!-- Toast Notification (Never use alert()) -->
-  <div
-    id="toastBox"
-    role="status"
-    aria-live="polite"
-    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200"
-  >
-    <div id="toastText" class="px-4 py-2.5 rounded-full bg-zinc-100 text-zinc-900 text-xs font-bold shadow-xl whitespace-nowrap"></div>
+  <!-- 曲一覧モーダル -->
+  <div class="modal-backdrop" id="songsModal">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;">
+        <strong>📂 保存済みの曲一覧</strong>
+        <button id="closeSongsBtn" type="button">✕ 閉じる</button>
+      </div>
+      <div id="songsList"></div>
+    </div>
   </div>
 
   <script>
-    /**
-     * ========================================================================
-     * 1. KOREAN PHONOLOGY & KATAKANA PRONUNCIATION ENGINE
-     *    Handles: Liaison (連音化), Nasalization (鼻音化), Liquidization (流音化),
-     *    Aspiration (激音化), Tensification (濃音化), Palatalization (口蓋音化),
-     *    and H-weakening/deletion (ㅎ弱化・脱落).
-     * ========================================================================
-     */
-    const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-    const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
-    const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    const STORAGE_KEY = 'rap_flow_lab_songs_v1';
 
-    const DOUBLE_JONG_SPLIT = {
-      'ㄳ': ['ㄱ', 'ㅅ'],
-      'ㄵ': ['ㄴ', 'ㅈ'],
-      'ㄶ': ['ㄴ', 'ㅎ'],
-      'ㄺ': ['ㄹ', 'ㄱ'],
-      'ㄻ': ['ㄹ', 'ㅁ'],
-      'ㄼ': ['ㄹ', 'ㅂ'],
-      'ㄽ': ['ㄹ', 'ㅅ'],
-      'ㄾ': ['ㄹ', 'ㅌ'],
-      'ㄿ': ['ㄹ', 'ㅍ'],
-      'ㅀ': ['ㄹ', 'ㅎ'],
-      'ㅄ': ['ㅂ', 'ㅅ']
+    const state = {
+      editMode: 'pitch', // pitch | strong | cut | rhyme
+      marks: {},         // key: `${lineIdx}-${tokIdx}` -> { pitch: 0|1|-1, strong: bool, cut: bool, rhyme: bool }
+      hideKana: false,
+      metroTimer: null,
+      beatCount: 0,
+      audioCtx: null
     };
 
-    const JONG_REP = {
-      '': '',
-      'ㄱ': 'ㄱ', 'ㄲ': 'ㄱ', 'ㄳ': 'ㄱ', 'ㅋ': 'ㄱ',
-      'ㄴ': 'ㄴ', 'ㄵ': 'ㄴ', 'ㄶ': 'ㄴ',
-      'ㄷ': 'ㄷ', 'ㅅ': 'ㄷ', 'ㅆ': 'ㄷ', 'ㅈ': 'ㄷ', 'ㅊ': 'ㄷ', 'ㅌ': 'ㄷ', 'ㅎ': 'ㄷ',
-      'ㄹ': 'ㄹ', 'ㄺ': 'ㄱ', 'ㄻ': 'ㅁ', 'ㄼ': 'ㄹ', 'ㄽ': 'ㄹ', 'ㄾ': 'ㄹ', 'ㄿ': 'ㅂ', 'ㅀ': 'ㄹ',
-      'ㅁ': 'ㅁ',
-      'ㅂ': 'ㅂ', 'ㅄ': 'ㅂ', 'ㅍ': 'ㅂ',
-      'ㅇ': 'ㅇ'
+    const el = {
+      songTitle: document.getElementById('songTitle'),
+      artistInput: document.getElementById('artistInput'),
+      fetchLyricsBtn: document.getElementById('fetchLyricsBtn'),
+      clearLyricsBtn: document.getElementById('clearLyricsBtn'),
+      lyricsFetchStatus: document.getElementById('lyricsFetchStatus'),
+      lyricsInput: document.getElementById('lyricsInput'),
+      bpmInput: document.getElementById('bpmInput'),
+      metroBtn: document.getElementById('metroBtn'),
+      metroDot: document.getElementById('metroDot'),
+      refUrlInput: document.getElementById('refUrlInput'),
+      openRefBtn: document.getElementById('openRefBtn'),
+      flowContainer: document.getElementById('flowContainer'),
+      statusBar: document.getElementById('statusBar'),
+      toggleKanaBtn: document.getElementById('toggleKanaBtn'),
+      copyFlowBtn: document.getElementById('copyFlowBtn'),
+      saveSongBtn: document.getElementById('saveSongBtn'),
+      openSongsBtn: document.getElementById('openSongsBtn'),
+      newSongBtn: document.getElementById('newSongBtn'),
+      songsModal: document.getElementById('songsModal'),
+      closeSongsBtn: document.getElementById('closeSongsBtn'),
+      songsList: document.getElementById('songsList'),
+      resetMarksBtn: document.getElementById('resetMarksBtn')
     };
 
-    const KANA_MAP = {
-      'ㄱ': ['ガ', 'ギャ', 'ゴ', 'ギョ', 'ゴ', 'ギュ', 'グ', 'ギ'],
-      'ㄲ': ['ッカ', 'ッキャ', 'ッコ', 'ッキョ', 'ッコ', 'ッキュ', 'ック', 'ッキ'],
-      'ㅋ': ['カ', 'キャ', 'コ', 'キョ', 'コ', 'キュ', 'ク', 'キ'],
-      'ㄴ': ['ナ', 'ニャ', 'ノ', 'ニョ', 'ノ', 'ニュ', 'ヌ', 'ニ'],
-      'ㄷ': ['ダ', 'デャ', 'ド', 'デョ', 'ド', 'デュ', 'ドゥ', 'ディ'],
-      'ㄸ': ['ッタ', 'ッテャ', 'ット', 'ッテョ', 'ット', 'ッテュ', 'ットゥ', 'ッティ'],
-      'ㅌ': ['タ', 'テャ', 'ト', 'テョ', 'ト', 'テュ', 'トゥ', 'ティ'],
-      'ㄹ': ['ラ', 'リャ', 'ロ', 'リョ', 'ロ', 'リュ', 'ル', 'リ'],
-      'ㅁ': ['マ', 'ミャ', 'モ', 'ミョ', 'モ', 'ミュ', 'ム', 'ミ'],
-      'ㅂ': ['バ', 'ビャ', 'ボ', 'ビョ', 'ボ', 'ビュ', 'ブ', 'ビ'],
-      'ㅃ': ['ッパ', 'ッピャ', 'ッポ', 'ッピョ', 'ッポ', 'ッピュ', 'ップ', 'ッピ'],
-      'ㅍ': ['パ', 'ピャ', 'ポ', 'ピョ', 'ポ', 'ピュ', 'プ', 'ピ'],
-      'ㅅ': ['サ', 'シャ', 'ソ', 'ショ', 'ソ', 'シュ', 'ス', 'シ'],
-      'ㅆ': ['ッサ', 'ッシャ', 'ッソ', 'ッショ', 'ッソ', 'ッシュ', 'ッス', 'ッシ'],
-      'ㅈ': ['ジャ', 'ジャ', 'ジョ', 'ジョ', 'ジョ', 'ジュ', 'ジュ', 'ジ'],
-      'ㅉ': ['ッチャ', 'ッチャ', 'ッチョ', 'ッチョ', 'ッチョ', 'ッチュ', 'ッチュ', 'ッチ'],
-      'ㅊ': ['チャ', 'チャ', 'チョ', 'チョ', 'チョ', 'チュ', 'チュ', 'チ'],
-      'ㅇ': ['ア', 'ヤ', 'オ', 'ヨ', 'オ', 'ユ', 'ウ', 'イ'],
-      'ㅎ': ['ハ', 'ヒャ', 'ホ', 'ヒョ', 'ホ', 'ヒュ', 'フ', 'ヒ']
-    };
+    // 簡易ハングル発音変化＋カタカナ変換（連音化・鼻音化・流音化・激音化・濃音化・ㅎ弱化の近似）
+    function hangulToKana(text) {
+      if (!/[가-힣]/.test(text)) return '';
+      const CHO = ['k','kk','n','t','tt','r','m','p','pp','s','ss','','ch','chh','k','t','p','h'];
+      const JUNG = ['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
+      const JONG = ['','k','kk','ks','n','nj','nh','t','l','lk','lm','lb','ls','lt','lp','lh','m','p','ps','t','tt','ng','ch','k','t','p','h'];
 
-    const JUNG_IDX = {
-      'ㅏ': 0, 'ㅐ': 0, 'ㅑ': 1, 'ㅒ': 1,
-      'ㅓ': 2, 'ㅔ': 2, 'ㅕ': 3, 'ㅖ': 3,
-      'ㅗ': 4, 'ㅘ': 0, 'ㅙ': 0, 'ㅚ': 2, 'ㅛ': 5,
-      'ㅜ': 6, 'ㅝ': 2, 'ㅞ': 2, 'ㅟ': 7, 'ㅠ': 7,
-      'ㅡ': 6, 'ㅢ': 7, 'ㅣ': 7
-    };
-
-    const JONG_KANA = {
-      '': '', 'ㄱ': 'ッ', 'ㄴ': 'ン', 'ㄷ': 'ッ', 'ㄹ': 'ル', 'ㅁ': 'ム', 'ㅂ': 'プ', 'ㅇ': 'ン'
-    };
-
-    function decomposeHangul(ch) {
-      const code = ch.charCodeAt(0) - 0xAC00;
-      if (code < 0 || code > 11171) return null;
-      return {
-        orig: ch,
-        cho: CHO[Math.floor(code / 588)],
-        jung: JUNG[Math.floor((code % 588) / 28)],
-        jong: JONG[code % 28]
-      };
-    }
-
-    function syllableToKana(syl, isHead) {
-      let base = KANA_MAP[syl.cho][JUNG_IDX[syl.jung]];
-      if (isHead) {
-        const headMap = {
-          'ガ': 'カ', 'ギャ': 'キャ', 'ゴ': 'コ', 'ギョ': 'キョ', 'ギュ': 'キュ', 'グ': 'ク', 'ギ': 'キ',
-          'ダ': 'タ', 'デャ': 'テャ', 'ド': 'ト', 'デョ': 'テョ', 'デュ': 'テュ', 'ドゥ': 'トゥ', 'ディ': 'ティ',
-          'バ': 'パ', 'ビャ': 'ピャ', 'ボ': 'ポ', 'ビョ': 'ピョ', 'ビュ': 'ピュ', 'ブ': 'プ', 'ビ': 'ピ',
-          'ジャ': 'チャ', 'ジョ': 'チョ', 'ジュ': 'チュ', 'ジ': 'チ'
+      const toKanaSyllable = (cho, jung, jong) => {
+        const choMap = {
+          '':'','k':'カ','kk':'ッカ','n':'ナ','t':'タ','tt':'ッタ','r':'ラ','m':'マ','p':'パ','pp':'ッパ',
+          's':'サ','ss':'ッサ','ch':'チャ','chh':'チャ','h':'ハ'
         };
-        if (headMap[base]) base = headMap[base];
-      }
-      if (syl.jung === 'ㅘ') base = (syl.cho === 'ㅇ' ? 'ワ' : base.replace(/[アカサタナハマヤラワガザダバパ]$/, '') + 'ワ');
-      if (syl.jung === 'ㅝ') base = (syl.cho === 'ㅇ' ? 'ウォ' : base + 'ォ');
-      if (syl.jung === 'ㅚ' || syl.jung === 'ㅙ' || syl.jung === 'ㅞ') base = (syl.cho === 'ㅇ' ? 'ウェ' : base + 'ェ');
-      if (syl.jung === 'ㅟ') base = (syl.cho === 'ㅇ' ? 'ウィ' : base + 'ィ');
-      if (syl.jung === 'ㅢ') base = (syl.cho === 'ㅇ' ? 'ウイ' : base + 'イ');
+        const jungMap = {
+          'a':'ア','ae':'エ','ya':'ヤ','yae':'イェ','eo':'オ','e':'エ','yeo':'ヨ','ye':'イェ',
+          'o':'オ','wa':'ワ','wae':'ウェ','oe':'ウェ','yo':'ヨ','u':'ウ','wo':'ウォ','we':'ウェ',
+          'wi':'ウィ','yu':'ユ','eu':'ウ','ui':'ウィ','i':'イ'
+        };
+        const jongMap = {
+          '':'','k':'ッ','kk':'ッ','ks':'ッ','n':'ン','nj':'ン','nh':'ン','t':'ッ','l':'ル',
+          'lk':'ル','lm':'ム','lb':'ル','ls':'ル','lt':'ル','lp':'ル','lh':'ル','m':'ム','p':'プ',
+          'ps':'プ','ng':'ン','ch':'ッ','h':'ッ'
+        };
+        const c = choMap[cho] || '';
+        const v = jungMap[jung] || '';
+        const f = jongMap[jong] || '';
+        if (!cho && v) return v + f;
+        if (cho === 's' && jung === 'i') return 'シ' + f;
+        if (cho === 'ss' && jung === 'i') return 'ッシ' + f;
+        if (cho === 't' && jung === 'i') return 'チ' + f;
+        if (cho === 'h' && jung === 'u') return 'フ' + f;
+        const head = c ? (c[0] + (v === 'ア' ? '' : v)) : v;
+        return head + f;
+      };
 
-      const rep = JONG_REP[syl.jong] || '';
-      return base + (JONG_KANA[rep] || '');
-    }
+      const chars = Array.from(text);
+      const parsed = chars.map(ch => {
+        const code = ch.charCodeAt(0) - 0xAC00;
+        if (code < 0 || code > 11171) return { raw: ch, isHangul: false };
+        const jongIdx = code % 28;
+        const jungIdx = Math.floor((code - jongIdx) / 28) % 21;
+        const choIdx = Math.floor((code - jongIdx) / 28 / 21);
+        return {
+          raw: ch,
+          isHangul: true,
+          cho: CHO[choIdx],
+          jung: JUNG[jungIdx],
+          jong: JONG[jongIdx]
+        };
+      });
 
-    function koreanToKanaWithRules(str) {
-      if (!/[\uAC00-\uD7A3]/.test(str)) return { kana: '', rules: [] };
-      const rules = new Set();
-      const chars = Array.from(str);
-      const tokens = chars.map(c => decomposeHangul(c) || { raw: c });
+      // 簡易発音変化パス
+      for (let i = 0; i < parsed.length - 1; i++) {
+        const cur = parsed[i];
+        const nxt = parsed[i + 1];
+        if (!cur.isHangul || !nxt.isHangul) continue;
 
-      for (let i = 0; i < tokens.length - 1; i++) {
-        const cur = tokens[i];
-        const nxt = tokens[i + 1];
-        if (cur.raw || nxt.raw) continue;
-
-        // 1. Palatalization (口蓋音化: ㄷ, ㅌ + 이)
-        if ((cur.jong === 'ㄷ' || cur.jong === 'ㅌ') && nxt.cho === 'ㅇ' && nxt.jung === 'ㅣ') {
-          nxt.cho = cur.jong === 'ㄷ' ? 'ㅈ' : 'ㅊ';
-          cur.jong = '';
-          rules.add('口蓋音化');
-          continue;
-        }
-
-        // 2. H-weakening / deletion & Aspiration (ㅎ弱化・脱落 / 激音化)
-        if (cur.jong === 'ㅎ' || cur.jong === 'ㄶ' || cur.jong === 'ㅀ') {
-          if (nxt.cho === 'ㅇ') {
-            if (cur.jong === 'ㅎ') cur.jong = '';
-            else if (cur.jong === 'ㄶ') { cur.jong = ''; nxt.cho = 'ㄴ'; }
-            else if (cur.jong === 'ㅀ') { cur.jong = ''; nxt.cho = 'ㄹ'; }
-            rules.add('ㅎ弱化・脱落');
-            continue;
-          }
-          const aspMap = { 'ㄱ': 'ㅋ', 'ㄷ': 'ㅌ', 'ㅈ': 'ㅊ' };
-          if (aspMap[nxt.cho]) {
-            nxt.cho = aspMap[nxt.cho];
-            cur.jong = cur.jong === 'ㅎ' ? '' : (cur.jong === 'ㄶ' ? 'ㄴ' : 'ㄹ');
-            rules.add('激音化');
-            continue;
-          }
-        }
-        if (nxt.cho === 'ㅎ' && ['ㄱ', 'ㄲ', 'ㄺ', 'ㄷ', 'ㅅ', 'ㅆ', 'ㅈ', 'ㅊ', 'ㅌ', 'ㅂ', 'ㅍ', 'ㅄ'].includes(cur.jong)) {
-          const rep = JONG_REP[cur.jong];
-          const aspMap = { 'ㄱ': 'ㅋ', 'ㄷ': 'ㅌ', 'ㅂ': 'ㅍ' };
-          if (aspMap[rep]) {
-            nxt.cho = aspMap[rep];
-            cur.jong = cur.jong === 'ㄺ' ? 'ㄹ' : (cur.jong === 'ㅄ' ? 'ㅂ' : '');
-            rules.add('激音化');
-            continue;
-          }
-        }
-
-        // 3. Liaison (連音化: coda + ㅇ)
-        if (cur.jong && cur.jong !== 'ㅇ' && nxt.cho === 'ㅇ') {
-          if (DOUBLE_JONG_SPLIT[cur.jong]) {
-            const [rem, mv] = DOUBLE_JONG_SPLIT[cur.jong];
-            cur.jong = rem;
-            nxt.cho = mv;
-          } else {
+        // 連音化（終声あり＋次がイウン）
+        if (cur.jong && nxt.cho === '') {
+          if (cur.jong === 'ng') {
             nxt.cho = cur.jong;
+          } else {
+            nxt.cho = cur.jong.replace(/s|t|ch|k|p/g, m => ({s:'s',t:'t',ch:'ch',k:'k',p:'p'}[m]));
             cur.jong = '';
           }
-          rules.add('連音化');
-          continue;
         }
-
-        const repCur = JONG_REP[cur.jong];
-
-        // 4. Nasalization (鼻音化)
-        if (['ㄱ', 'ㄷ', 'ㅂ'].includes(repCur) && ['ㄴ', 'ㅁ'].includes(nxt.cho)) {
-          const nasal = { 'ㄱ': 'ㅇ', 'ㄷ': 'ㄴ', 'ㅂ': 'ㅁ' };
-          cur.jong = nasal[repCur];
-          rules.add('鼻音化');
-          continue;
+        // 鼻音化（k/t/p系終声 + n/m）
+        if (['k','t','p','kk','tt','pp'].includes(cur.jong) && ['n','m'].includes(nxt.cho)) {
+          cur.jong = 'ng';
         }
-        if (['ㅁ', 'ㅇ'].includes(repCur) && nxt.cho === 'ㄹ') {
-          nxt.cho = 'ㄴ';
-          rules.add('鼻音化');
-          continue;
-        }
-
-        // 5. Liquidization (流音化)
-        if ((repCur === 'ㄴ' && nxt.cho === 'ㄹ') || (repCur === 'ㄹ' && nxt.cho === 'ㄴ')) {
-          cur.jong = 'ㄹ';
-          nxt.cho = 'ㄹ';
-          rules.add('流音化');
-          continue;
-        }
-
-        // 6. Tensification (濃音化)
-        if (['ㄱ', 'ㄷ', 'ㅂ'].includes(repCur) && ['ㄱ', 'ㄷ', 'ㅂ', 'ㅅ', 'ㅈ'].includes(nxt.cho)) {
-          const tense = { 'ㄱ': 'ㄲ', 'ㄷ': 'ㄸ', 'ㅂ': 'ㅃ', 'ㅅ': 'ㅆ', 'ㅈ': 'ㅉ' };
-          nxt.cho = tense[nxt.cho];
-          rules.add('濃音化');
+        // ㅎ弱化
+        if (nxt.cho === 'h' && cur.jong === '') {
+          nxt.cho = '';
         }
       }
 
-      let out = '';
-      let isHead = true;
-      for (const t of tokens) {
-        if (t.raw) {
-          out += t.raw;
-          isHead = true;
-        } else {
-          out += syllableToKana(t, isHead);
-          isHead = false;
-        }
-      }
-      return { kana: out, rules: Array.from(rules) };
+      return parsed.map(p => p.isHangul ? toKanaSyllable(p.cho, p.jung, p.jong) : p.raw).join('');
     }
 
-    /**
-     * ========================================================================
-     * 2. FLOW SEGMENTATION, RHYME & PRACTICE SAMPLES
-     * ========================================================================
-     */
-    const SAMPLES = [
-      {
-        label: 'K-POPラップ',
-        title: 'K-POP高速ラップ練習',
-        bpm: 128,
-        refUrl: '',
-        lyrics: '이 밤을 찢어놔 / 볼륨을 더 키워봐\n멈추지 마 / 끝까지 가자 Yeah!'
-      },
-      {
-        label: 'カラオケ歌唱',
-        title: 'ボーカル＆サビ練習',
-        bpm: 96,
-        refUrl: '',
-        lyrics: '빛나는 별빛 아래 / 너와 나의 목소리\n한 걸음 더 가까이 / 놓지 않을게'
-      },
-      {
-        label: 'ミックス練習',
-        title: '日韓バイリンガル・フロウ',
-        bpm: 105,
-        refUrl: '',
-        lyrics: 'Turn it up now / 흔들리지 말고\n끝없이 달려가 / We own the night!'
+    function getMark(key) {
+      if (!state.marks[key]) {
+        state.marks[key] = { pitch: 0, strong: false, cut: false, rhyme: false };
       }
-    ];
-
-    const RHYME_COLORS = ['#f43f5e', '#38bdf8', '#a855f7', '#10b981', '#f59e0b', '#ec4899'];
-    const STORAGE_KEY = 'rap_flow_lab_safari_songs_v1';
-
-    function getVowelSignature(word) {
-      const clean = word.replace(/[!?,.'"~〜♪]/g, '').toLowerCase();
-      if (!clean) return '';
-      const lastChar = clean.charCodeAt(clean.length - 1);
-      if (lastChar >= 0xAC00 && lastChar <= 0xD7A3) {
-        const jung = Math.floor(((lastChar - 0xAC00) % 588) / 28);
-        return 'ko_' + jung;
-      }
-      const kanaMap = {
-        'あ':'a','か':'a','さ':'a','た':'a','な':'a','は':'a','ま':'a','や':'a','ら':'a','わ':'a','が':'a','ざ':'a','だ':'a','ば':'a','ぱ':'a',
-        'ア':'a','カ':'a','サ':'a','タ':'a','ナ':'a','ハ':'a','マ':'a','ヤ':'a','ラ':'a','ワ':'a','ガ':'a','ザ':'a','ダ':'a','バ':'a','パ':'a',
-        'い':'i','き':'i','し':'i','ち':'i','に':'i','ひ':'i','み':'i','り':'i','ぎ':'i','じ':'i','ぢ':'i','び':'i','ぴ':'i',
-        'イ':'i','キ':'i','シ':'i','チ':'i','ニ':'i','ヒ':'i','ミ':'i','リ':'i','ギ':'i','ジ':'i','ヂ':'i','ビ':'i','ピ':'i',
-        'う':'u','く':'u','す':'u','つ':'u','ぬ':'u','ふ':'u','む':'u','ゆ':'u','る':'u','ぐ':'u','ず':'u','づ':'u','ぶ':'u','ぷ':'u',
-        'ウ':'u','ク':'u','ス':'u','ツ':'u','ヌ':'u','フ':'u','ム':'u','ユ':'u','ル':'u','グ':'u','ズ':'u','ヅ':'u','ブ':'u','プ':'u',
-        'え':'e','け':'e','せ':'e','て':'e','ね':'e','へ':'e','め':'e','れ':'e','げ':'e','ぜ':'e','で':'e','べ':'e','ぺ':'e',
-        'エ':'e','ケ':'e','セ':'e','テ':'e','ネ':'e','ヘ':'e','メ':'e','レ':'e','ゲ':'e','ゼ':'e','デ':'e','ベ':'e','ペ':'e',
-        'お':'o','こ':'o','そ':'o','と':'o','の':'o','ほ':'o','も':'o','よ':'o','ろ':'o','を':'o','ご':'o','ぞ':'o','ど':'o','ぼ':'o','ぽ':'o',
-        'オ':'o','コ':'o','ソ':'o','ト':'o','ノ':'o','ホ':'o','モ':'o','ヨ':'o','ロ':'o','ヲ':'o','ゴ':'o','ゾ':'o','ド':'o','ボ':'o','ポ':'o'
-      };
-      const tail = clean.slice(-2);
-      let sig = '';
-      for (const ch of tail) {
-        if (kanaMap[ch]) sig += kanaMap[ch];
-        else if ('aeiou'.includes(ch)) sig += ch;
-      }
-      return sig.length >= 1 ? 'v_' + sig : '';
+      return state.marks[key];
     }
 
-    function segmentLine(line) {
-      const rawParts = line.split(/(\s+|\/)/).filter(p => p && p.trim() !== '');
-      const chunks = [];
+    function renderFlow() {
+      const lines = el.lyricsInput.value.split(/\r?\n/);
+      el.flowContainer.innerHTML = '';
 
-      rawParts.forEach(part => {
-        if (part === '/') {
-          if (chunks.length > 0) chunks[chunks.length - 1].slashAfter = true;
+      lines.forEach((line, lineIdx) => {
+        const trimmed = line.trim();
+        const card = document.createElement('div');
+        card.className = 'line-card';
+
+        const head = document.createElement('div');
+        head.className = 'line-head';
+        head.textContent = `Line ${lineIdx + 1}`;
+        card.appendChild(head);
+
+        if (!trimmed) {
+          const empty = document.createElement('div');
+          empty.className = 'help';
+          empty.textContent = '(空行)';
+          card.appendChild(empty);
+          el.flowContainer.appendChild(card);
           return;
         }
-        if (/[\u3040-\u30FF\u4E00-\u9FAF]/.test(part) && part.length > 5) {
-          const sub = part.match(/.{1,4}(?:[はがをにへとのもでや]|から|まで|ない|たい)?/g) || [part];
-          sub.forEach((sc, idx) => {
-            chunks.push({
-              text: sc,
-              slashAfter: idx === sub.length - 1 && sc.length >= 4
-            });
+
+        const words = trimmed.split(/\s+/);
+        const tokensWrap = document.createElement('div');
+        tokensWrap.className = 'tokens';
+
+        words.forEach((word, tokIdx) => {
+          const key = `${lineIdx}-${tokIdx}`;
+          const m = getMark(key);
+          const tok = document.createElement('div');
+          tok.className = 'token';
+          if (m.pitch === 1) tok.classList.add('up');
+          if (m.pitch === -1) tok.classList.add('down');
+          if (m.strong) tok.classList.add('strong');
+          if (m.cut) tok.classList.add('cut');
+          if (m.rhyme) tok.classList.add('rhyme');
+
+          const pitchLabel = m.pitch === 1 ? '↗' : m.pitch === -1 ? '↘' : '→';
+          const cutLabel = m.cut ? ' /' : '';
+          const rhymeLabel = m.rhyme ? ' ★' : '';
+          const kana = hangulToKana(word);
+
+          tok.innerHTML = `
+            <div class="tok-pitch">${pitchLabel}${cutLabel}${rhymeLabel}</div>
+            <div class="tok-orig">${escapeHtml(word)}</div>
+            <div class="tok-kana">${escapeHtml(kana || ' ')}</div>
+          `;
+
+          tok.addEventListener('click', () => {
+            if (state.editMode === 'pitch') {
+              m.pitch = m.pitch === 0 ? 1 : m.pitch === 1 ? -1 : 0;
+            } else if (state.editMode === 'strong') {
+              m.strong = !m.strong;
+            } else if (state.editMode === 'cut') {
+              m.cut = !m.cut;
+            } else if (state.editMode === 'rhyme') {
+              m.rhyme = !m.rhyme;
+            }
+            renderFlow();
           });
-        } else {
-          chunks.push({ text: part, slashAfter: false });
-        }
+
+          tokensWrap.appendChild(tok);
+        });
+
+        card.appendChild(tokensWrap);
+        el.flowContainer.appendChild(card);
       });
-
-      return chunks.map((item, idx) => {
-        const isEnd = idx === chunks.length - 1 || item.slashAfter;
-        const isStart = idx === 0 || (idx > 0 && chunks[idx - 1].slashAfter);
-        const hasExcl = /[!！?？]/.test(item.text) || /[A-Z]{2,}/.test(item.text);
-
-        let pitch = 'flat';
-        let stress = false;
-        if (hasExcl) {
-          pitch = 'up';
-          stress = true;
-        } else if (isStart) {
-          pitch = 'up';
-        } else if (isEnd) {
-          pitch = 'down';
-          stress = true;
-        } else if (idx % 3 === 1) {
-          pitch = 'up';
-        }
-
-        const koInfo = koreanToKanaWithRules(item.text);
-        return {
-          text: item.text,
-          kana: koInfo.kana,
-          rules: koInfo.rules,
-          pitch,
-          stress,
-          slashAfter: item.slashAfter,
-          sig: getVowelSignature(item.text)
-        };
-      });
-    }
-
-    /**
-     * ========================================================================
-     * 3. STATE, LOCALSTORAGE SONG MANAGEMENT & UI CONTROLLERS
-     * ========================================================================
-     */
-    let linesData = [];
-    let tapMode = 'pitch'; // 'pitch' | 'stress' | 'slash'
-    let showKana = true;
-    let focusMode = false;
-    let speechRate = 1.05;
-    let metroTimer = null;
-    let audioCtx = null;
-    let tapTimestamps = [];
-    let toastTimer = null;
-
-    const els = {
-      songTitleInput: document.getElementById('songTitleInput'),
-      saveSongBtn: document.getElementById('saveSongBtn'),
-      toggleSongListBtn: document.getElementById('toggleSongListBtn'),
-      savedSongsPanel: document.getElementById('savedSongsPanel'),
-      savedSongsList: document.getElementById('savedSongsList'),
-      savedCountBadge: document.getElementById('savedCountBadge'),
-      newSongBtn: document.getElementById('newSongBtn'),
-      sampleChips: document.getElementById('sampleChips'),
-      refUrlInput: document.getElementById('refUrlInput'),
-      openRefUrlBtn: document.getElementById('openRefUrlBtn'),
-      lyricsInput: document.getElementById('lyricsInput'),
-      clearLyricsBtn: document.getElementById('clearLyricsBtn'),
-      speakBtn: document.getElementById('speakBtn'),
-      speakLabel: document.getElementById('speakLabel'),
-      bpmInput: document.getElementById('bpmInput'),
-      tapBpmBtn: document.getElementById('tapBpmBtn'),
-      metroToggleBtn: document.getElementById('metroToggleBtn'),
-      beatPulse: document.getElementById('beatPulse'),
-      kanaToggleBtn: document.getElementById('kanaToggleBtn'),
-      copyFormattedBtn: document.getElementById('copyFormattedBtn'),
-      flowBoard: document.getElementById('flowBoard'),
-      phonologyBadges: document.getElementById('phonologyBadges'),
-      focusModeBtn: document.getElementById('focusModeBtn'),
-      setupPanels: document.getElementById('setupPanels'),
-      toastBox: document.getElementById('toastBox'),
-      toastText: document.getElementById('toastText')
-    };
-
-    function showToast(msg) {
-      els.toastText.textContent = msg;
-      els.toastBox.classList.remove('opacity-0', 'translate-y-2');
-      els.toastBox.classList.add('opacity-100', 'translate-y-0');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        els.toastBox.classList.remove('opacity-100', 'translate-y-0');
-        els.toastBox.classList.add('opacity-0', 'translate-y-2');
-      }, 2200);
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return str.replace(/[&<>"']/g, s => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[s]));
     }
 
-    // localStorage Song CRUD
-    function loadSongsMap() {
+    // LRCLIB 歌詞自動取得
+    async function fetchLyricsFromLrclib() {
+      const title = el.songTitle.value.trim();
+      const artist = el.artistInput.value.trim();
+
+      if (!title && !artist) {
+        el.lyricsFetchStatus.textContent = '曲名またはアーティスト名を入力してください。';
+        return;
+      }
+
+      el.lyricsFetchStatus.textContent = 'LRCLIBで歌詞を検索中...';
+      el.fetchLyricsBtn.disabled = true;
+
+      try {
+        const params = new URLSearchParams();
+        if (title) params.set('track_name', title);
+        if (artist) params.set('artist_name', artist);
+
+        // 1. 曲名＋アーティスト一致検索
+        let res = await fetch(`https://lrclib.net/api/search?${params.toString()}`);
+        let results = res.ok ? await res.json() : [];
+
+        // 2. ヒットしなければキーワード検索(q)へフォールバック
+        if (!Array.isArray(results) || results.length === 0) {
+          const q = [title, artist].filter(Boolean).join(' ');
+          res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`);
+          results = res.ok ? await res.json() : [];
+        }
+
+        const hit = Array.isArray(results)
+          ? results.find(item => item && typeof item.plainLyrics === 'string' && item.plainLyrics.trim())
+          : null;
+
+        if (!hit) {
+          el.lyricsFetchStatus.textContent = '歌詞が見つかりませんでした。英語原題で試すか、手動で貼り付けてください。';
+          return;
+        }
+
+        el.lyricsInput.value = hit.plainLyrics.trim();
+        if (!el.songTitle.value.trim() && hit.trackName) el.songTitle.value = hit.trackName;
+        if (!el.artistInput.value.trim() && hit.artistName) el.artistInput.value = hit.artistName;
+
+        state.marks = {};
+        renderFlow();
+        el.lyricsFetchStatus.textContent = `取得完了: ${hit.trackName || title} / ${hit.artistName || artist}`;
+      } catch (err) {
+        console.error(err);
+        el.lyricsFetchStatus.textContent = '取得に失敗しました（通信環境を確認してください）。';
+      } finally {
+        el.fetchLyricsBtn.disabled = false;
+      }
+    }
+
+    // メトロノーム
+    function playClick(isAccent) {
+      if (!state.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) state.audioCtx = new Ctx();
+      }
+      if (!state.audioCtx) return;
+      const osc = state.audioCtx.createOscillator();
+      const gain = state.audioCtx.createGain();
+      osc.frequency.value = isAccent ? 1100 : 750;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(state.audioCtx.destination);
+      osc.start();
+      osc.stop(state.audioCtx.currentTime + 0.05);
+    }
+
+    function toggleMetronome() {
+      if (state.metroTimer) {
+        clearInterval(state.metroTimer);
+        state.metroTimer = null;
+        el.metroBtn.classList.remove('active');
+        el.metroDot.className = 'metro-dot';
+        return;
+      }
+      const bpm = Math.max(50, Math.min(220, Number(el.bpmInput.value) || 120));
+      const intervalMs = (60 / bpm) * 1000;
+      state.beatCount = 0;
+      el.metroBtn.classList.add('active');
+
+      const tick = () => {
+        const isAccent = state.beatCount % 4 === 0;
+        playClick(isAccent);
+        el.metroDot.className = isAccent ? 'metro-dot accent-beat' : 'metro-dot beat';
+        setTimeout(() => { el.metroDot.className = 'metro-dot'; }, 110);
+        state.beatCount++;
+      };
+
+      tick();
+      state.metroTimer = setInterval(tick, intervalMs);
+    }
+
+    // localStorage 保存・呼び出し
+    function loadSongs() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      } catch (err) {
+      } catch {
         return {};
       }
     }
 
-    function saveSongsMap(map) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
-        updateSavedCount();
-        return true;
-      } catch (err) {
-        showToast('保存領域にアクセスできません');
-        return false;
-      }
-    }
-
-    function updateSavedCount() {
-      const count = Object.keys(loadSongsMap()).length;
-      els.savedCountBadge.textContent = `保存曲: ${count}件`;
-    }
-
     function saveCurrentSong() {
-      const title = els.songTitleInput.value.trim() || '無題のトラック';
-      const map = loadSongsMap();
-      map[title] = {
+      const title = (el.songTitle.value || '').trim() || `無題 ${new Date().toLocaleTimeString()}`;
+      const songs = loadSongs();
+      songs[title] = {
         title,
-        bpm: Number(els.bpmInput.value) || 120,
-        refUrl: els.refUrlInput.value.trim(),
-        lyrics: els.lyricsInput.value,
-        linesData,
-        updatedAt: new Date().toISOString()
+        artist: el.artistInput.value || '',
+        bpm: Number(el.bpmInput.value) || 120,
+        refUrl: el.refUrlInput.value || '',
+        lyrics: el.lyricsInput.value || '',
+        marks: state.marks,
+        updatedAt: Date.now()
       };
-      if (saveSongsMap(map)) {
-        showToast(`「${title}」を保存しました`);
-        if (!els.savedSongsPanel.classList.contains('hidden')) {
-          renderSavedSongsList();
-        }
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+      el.statusBar.textContent = `「${title}」を保存しました`;
     }
 
-    function loadSongByTitle(title) {
-      const map = loadSongsMap();
-      const song = map[title];
-      if (!song) return;
-      els.songTitleInput.value = song.title || title;
-      els.bpmInput.value = song.bpm || 120;
-      els.refUrlInput.value = song.refUrl || '';
-      els.lyricsInput.value = song.lyrics || '';
-      if (Array.isArray(song.linesData) && song.linesData.length > 0) {
-        linesData = song.linesData.map(line =>
-          line.map(tok => {
-            const ko = koreanToKanaWithRules(tok.text);
-            return {
-              ...tok,
-              kana: tok.kana || ko.kana,
-              rules: tok.rules || ko.rules
-            };
-          })
-        );
-        renderFlowBoard();
-      } else {
-        analyzeLyrics();
-      }
-      els.savedSongsPanel.classList.add('hidden');
-      showToast(`「${song.title}」を読み込みました`);
-    }
+    function renderSongsModal() {
+      const songs = loadSongs();
+      const keys = Object.keys(songs).sort((a, b) => (songs[b].updatedAt || 0) - (songs[a].updatedAt || 0));
+      el.songsList.innerHTML = '';
 
-    function deleteSongByTitle(title) {
-      const map = loadSongsMap();
-      delete map[title];
-      saveSongsMap(map);
-      renderSavedSongsList();
-      showToast(`「${title}」を削除しました`);
-    }
-
-    function renderSavedSongsList() {
-      const map = loadSongsMap();
-      const entries = Object.values(map).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-      if (entries.length === 0) {
-        els.savedSongsList.innerHTML = `<div class="text-xs text-zinc-500 py-2">保存済みの曲はありません。曲名を入力して「💾 保存」を押してください。</div>`;
-        return;
-      }
-      els.savedSongsList.innerHTML = entries.map(item => `
-        <div class="flex items-center justify-between gap-2 bg-zinc-950/90 border border-zinc-800 rounded-xl px-3 py-2">
-          <button type="button" data-load-title="${escapeHtml(item.title)}" class="song-item-load flex-1 text-left text-sm font-bold text-zinc-100 truncate">
-            🎵 ${escapeHtml(item.title)} <span class="text-[11px] text-zinc-500 font-normal ml-1">(${item.bpm || 120} BPM)</span>
-          </button>
-          <button type="button" data-del-title="${escapeHtml(item.title)}" class="song-item-del px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-rose-950 text-zinc-400 hover:text-rose-300">
-            削除
-          </button>
-        </div>
-      `).join('');
-
-      els.savedSongsList.querySelectorAll('.song-item-load').forEach(btn => {
-        btn.addEventListener('click', () => loadSongByTitle(btn.dataset.loadTitle));
-      });
-      els.savedSongsList.querySelectorAll('.song-item-del').forEach(btn => {
-        btn.addEventListener('click', () => deleteSongByTitle(btn.dataset.delTitle));
-      });
-    }
-
-    // Flow Analysis & Rendering
-    function analyzeLyrics() {
-      const raw = els.lyricsInput.value;
-      if (!raw.trim()) {
-        linesData = [];
-        els.flowBoard.innerHTML = `<div class="text-sm text-zinc-500 py-4">上に歌詞を入力すると、上げ下げ・区切り・韓国語カナが自動で表示されます。</div>`;
-        els.phonologyBadges.classList.add('hidden');
-        return;
-      }
-      const lines = raw.split('\n').filter(l => l.trim() !== '');
-      linesData = lines.map(l => segmentLine(l));
-      renderFlowBoard();
-    }
-
-    function renderFlowBoard() {
-      if (!linesData.length) {
-        els.flowBoard.innerHTML = `<div class="text-sm text-zinc-500 py-4">上に歌詞を入力すると、上げ下げ・区切り・韓国語カナが自動で表示されます。</div>`;
-        els.phonologyBadges.classList.add('hidden');
+      if (!keys.length) {
+        el.songsList.innerHTML = '<div class="help">保存済みの曲はありません。</div>';
         return;
       }
 
-      // Count vowel rhyme signatures
-      const sigCounts = {};
-      const activeRules = new Set();
-      linesData.flat().forEach(tok => {
-        if (tok.sig) sigCounts[tok.sig] = (sigCounts[tok.sig] || 0) + 1;
-        if (Array.isArray(tok.rules)) tok.rules.forEach(r => activeRules.add(r));
+      keys.forEach(title => {
+        const s = songs[title];
+        const item = document.createElement('div');
+        item.className = 'song-item';
+        item.innerHTML = `
+          <div>
+            <strong>${escapeHtml(title)}</strong>
+            <div class="help">${escapeHtml(s.artist || '')} ${s.bpm ? `・${s.bpm} BPM` : ''}</div>
+          </div>
+          <div class="row" style="margin:0;">
+            <button type="button" data-load="${escapeHtml(title)}">読込</button>
+            <button type="button" class="danger" data-del="${escapeHtml(title)}">削除</button>
+          </div>
+        `;
+        el.songsList.appendChild(item);
       });
-
-      const rhymeColorMap = {};
-      let colorIdx = 0;
-      Object.keys(sigCounts).forEach(sig => {
-        if (sigCounts[sig] >= 2) {
-          rhymeColorMap[sig] = RHYME_COLORS[colorIdx % RHYME_COLORS.length];
-          colorIdx++;
-        }
-      });
-
-      els.flowBoard.innerHTML = linesData.map((line, lIdx) => {
-        const tokensHtml = line.map((tok, tIdx) => {
-          const pitchSymbol = tok.pitch === 'up' ? '↗' : (tok.pitch === 'down' ? '↘' : '→');
-          const pitchColorClass = tok.pitch === 'up' ? 'text-rose-400' : (tok.pitch === 'down' ? 'text-sky-400' : 'text-zinc-400');
-          const rColor = rhymeColorMap[tok.sig] || '';
-          const dotHtml = rColor
-            ? `<span class="w-1.5 h-1.5 rounded-full mt-1" style="background:${rColor};"></span>`
-            : `<span class="w-1.5 h-1.5 rounded-full mt-1 bg-transparent"></span>`;
-
-          const kanaHtml = (showKana && tok.kana)
-            ? `<span class="text-[11px] font-bold text-violet-300 mt-0.5 leading-tight max-w-[110px] text-center break-words">${escapeHtml(tok.kana)}</span>`
-            : '';
-
-          let slashHtml = '';
-          if (tok.slashAfter) {
-            slashHtml = `<button type="button" data-l="${lIdx}" data-t="${tIdx}" class="slash-toggle mx-1 px-1.5 py-1 rounded-lg text-base font-black text-violet-300 bg-violet-500/20 border border-violet-500/40">/</button>`;
-          } else if (tapMode === 'slash' && tIdx < line.length - 1) {
-            slashHtml = `<button type="button" data-l="${lIdx}" data-t="${tIdx}" class="slash-toggle mx-1 px-1 py-1 rounded-lg text-sm font-bold text-zinc-600 hover:text-violet-400">/</button>`;
-          }
-
-          return `
-            <div class="inline-flex items-center">
-              <button
-                type="button"
-                data-l="${lIdx}"
-                data-t="${tIdx}"
-                class="flow-token flex flex-col items-center px-2.5 py-1.5 rounded-xl border ${tok.pitch === 'up' ? 'pitch-up' : (tok.pitch === 'down' ? 'pitch-down' : 'pitch-flat')}"
-              >
-                <span class="text-[11px] font-extrabold leading-none mb-1 ${pitchColorClass}">${pitchSymbol}</span>
-                <span class="text-base font-bold leading-snug font-kr ${tok.stress ? 'stress-word' : 'text-white'}">${escapeHtml(tok.text)}</span>
-                ${kanaHtml}
-                ${dotHtml}
-              </button>
-              ${slashHtml}
-            </div>
-          `;
-        }).join('');
-
-        return `<div class="flex flex-wrap items-end gap-y-2.5 pb-3 border-b border-dashed border-zinc-800 last:border-b-0 last:pb-0">${tokensHtml}</div>`;
-      }).join('');
-
-      // Attach token tap listeners
-      els.flowBoard.querySelectorAll('.flow-token').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const lIdx = Number(btn.dataset.l);
-          const tIdx = Number(btn.dataset.t);
-          const target = linesData[lIdx][tIdx];
-          if (!target) return;
-
-          if (tapMode === 'pitch') {
-            const cycle = ['up', 'down', 'flat'];
-            target.pitch = cycle[(cycle.indexOf(target.pitch) + 1) % cycle.length];
-          } else if (tapMode === 'stress') {
-            target.stress = !target.stress;
-          } else if (tapMode === 'slash') {
-            target.slashAfter = !target.slashAfter;
-          }
-          renderFlowBoard();
-        });
-      });
-
-      // Attach slash toggle listeners
-      els.flowBoard.querySelectorAll('.slash-toggle').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const lIdx = Number(btn.dataset.l);
-          const tIdx = Number(btn.dataset.t);
-          if (linesData[lIdx] && linesData[lIdx][tIdx]) {
-            linesData[lIdx][tIdx].slashAfter = !linesData[lIdx][tIdx].slashAfter;
-            renderFlowBoard();
-          }
-        });
-      });
-
-      // Render active Korean phonology badges
-      if (activeRules.size > 0) {
-        els.phonologyBadges.classList.remove('hidden');
-        els.phonologyBadges.classList.add('flex');
-        els.phonologyBadges.innerHTML =
-          `<span class="text-[11px] text-zinc-500">検出された発音ルール:</span>` +
-          Array.from(activeRules).map(r =>
-            `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-300 border border-violet-500/30">${escapeHtml(r)}</span>`
-          ).join('');
-      } else {
-        els.phonologyBadges.classList.add('hidden');
-        els.phonologyBadges.classList.remove('flex');
-      }
     }
 
-    function formatFlowText() {
-      return linesData.map(line =>
-        line.map(tok => {
-          const arrow = tok.pitch === 'up' ? '↗' : (tok.pitch === 'down' ? '↘' : '');
-          const word = tok.stress ? `[${tok.text}]` : tok.text;
-          const kanaSuffix = (showKana && tok.kana) ? `(${tok.kana})` : '';
-          return `${arrow}${word}${kanaSuffix}${tok.slashAfter ? ' / ' : ' '}`;
-        }).join('').trim()
-      ).join('\n');
-    }
+    // モード切替
+    const modeButtons = [
+      ['modePitchBtn', 'pitch'],
+      ['modeStrongBtn', 'strong'],
+      ['modeCutBtn', 'cut'],
+      ['modeRhymeBtn', 'rhyme']
+    ];
+    modeButtons.forEach(([id, mode]) => {
+      document.getElementById(id).addEventListener('click', () => {
+        state.editMode = mode;
+        modeButtons.forEach(([btnId]) => document.getElementById(btnId).classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+      });
+    });
 
-    function copyFormattedLyrics() {
-      const formatted = formatFlowText();
-      if (!formatted.trim()) {
-        showToast('コピーするフロウがありません');
-        return;
-      }
+    // イベント登録
+    el.fetchLyricsBtn.addEventListener('click', fetchLyricsFromLrclib);
+    el.clearLyricsBtn.addEventListener('click', () => {
+      el.lyricsInput.value = '';
+      state.marks = {};
+      renderFlow();
+      el.lyricsFetchStatus.textContent = '歌詞欄をクリアしました。';
+    });
 
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(formatted)
-          .then(() => showToast('フロウ付き歌詞をコピーしました'))
-          .catch(() => fallbackCopy(formatted));
-      } else {
-        fallbackCopy(formatted);
-      }
-    }
+    el.lyricsInput.addEventListener('input', renderFlow);
+    el.metroBtn.addEventListener('click', toggleMetronome);
 
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
+    el.openRefBtn.addEventListener('click', () => {
+      const url = el.refUrlInput.value.trim();
+      if (url) window.open(url, '_blank', 'noopener');
+    });
+
+    el.toggleKanaBtn.addEventListener('click', () => {
+      state.hideKana = !state.hideKana;
+      document.body.classList.toggle('hide-kana', state.hideKana);
+      el.toggleKanaBtn.textContent = `カナ表示: ${state.hideKana ? 'OFF' : 'ON'}`;
+    });
+
+    el.copyFlowBtn.addEventListener('click', async () => {
+      const lines = el.lyricsInput.value.split(/\r?\n/).map((line, lineIdx) => {
+        const words = line.trim().split(/\s+/).filter(Boolean);
+        return words.map((word, tokIdx) => {
+          const m = getMark(`${lineIdx}-${tokIdx}`);
+          const p = m.pitch === 1 ? '↗' : m.pitch === -1 ? '↘' : '';
+          const s = m.strong ? '!' : '';
+          const r = m.rhyme ? '★' : '';
+          const c = m.cut ? ' /' : '';
+          return `${p}${s}${r}${word}${c}`;
+        }).join(' ');
+      });
       try {
-        document.execCommand('copy');
-        showToast('フロウ付き歌詞をコピーしました');
-      } catch (e) {
-        showToast('コピーできませんでした');
+        await navigator.clipboard.writeText(lines.join('\n'));
+        el.statusBar.textContent = 'フロウ付きテキストをコピーしました';
+      } catch {
+        el.statusBar.textContent = 'コピーに失敗しました（ブラウザ権限を確認してください）';
       }
-      document.body.removeChild(ta);
-    }
-
-    // Speech Synthesis (ko-KR / ja-JP)
-    function toggleSpeak() {
-      const cleanText = els.lyricsInput.value.replace(/\//g, '、').trim();
-      if (!cleanText) {
-        showToast('読み上げる歌詞を入力してください');
-        return;
-      }
-      if (!('speechSynthesis' in window)) {
-        showToast('このブラウザは音声読み上げに非対応です');
-        return;
-      }
-      if (window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-        setSpeakUi(false);
-        return;
-      }
-
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      utter.lang = /[\uAC00-\uD7A3]/.test(cleanText) ? 'ko-KR' : 'ja-JP';
-      utter.rate = speechRate;
-
-      const voices = window.speechSynthesis.getVoices();
-      const targetLangPrefix = utter.lang.slice(0, 2);
-      const matchedVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(targetLangPrefix));
-      if (matchedVoice) utter.voice = matchedVoice;
-
-      utter.onstart = () => setSpeakUi(true);
-      utter.onend = () => setSpeakUi(false);
-      utter.onerror = () => setSpeakUi(false);
-
-      window.speechSynthesis.speak(utter);
-    }
-
-    function setSpeakUi(isSpeaking) {
-      els.speakLabel.textContent = isSpeaking ? '停止' : '読み上げ';
-      els.speakIcon.textContent = isSpeaking ? '⏹' : '🔊';
-    }
-
-    // Metronome & TAP BPM
-    function playClickSound() {
-      try {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) audioCtx = new Ctx();
-        }
-        if (!audioCtx) return;
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.value = 920;
-        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.055);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.06);
-      } catch (e) {}
-    }
-
-    function triggerBeatVisual() {
-      els.beatPulse.classList.remove('beat-active');
-      void els.beatPulse.offsetWidth;
-      els.beatPulse.classList.add('beat-active');
-    }
-
-    function startMetronome() {
-      stopMetronome();
-      const bpm = Math.max(50, Math.min(220, Number(els.bpmInput.value) || 120));
-      els.bpmInput.value = bpm;
-      const intervalMs = 60000 / bpm;
-
-      const tick = () => {
-        triggerBeatVisual();
-        playClickSound();
-      };
-      tick();
-      metroTimer = setInterval(tick, intervalMs);
-      els.metroToggleBtn.textContent = '■ Stop';
-    }
-
-    function stopMetronome() {
-      if (metroTimer) {
-        clearInterval(metroTimer);
-        metroTimer = null;
-      }
-      els.metroToggleBtn.textContent = '▶ Beat';
-    }
-
-    function handleTapBpm() {
-      const now = Date.now();
-      tapTimestamps = tapTimestamps.filter(t => now - t < 3000);
-      tapTimestamps.push(now);
-      if (tapTimestamps.length < 2) {
-        showToast('ビートに合わせて続けてTAPしてください');
-        return;
-      }
-      const intervals = [];
-      for (let i = 1; i < tapTimestamps.length; i++) {
-        intervals.push(tapTimestamps[i] - tapTimestamps[i - 1]);
-      }
-      const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-      const calcBpm = Math.max(50, Math.min(220, Math.round(60000 / avgMs)));
-      els.bpmInput.value = calcBpm;
-      showToast(`BPM ${calcBpm} に設定しました`);
-      if (metroTimer) startMetronome();
-    }
-
-    // Streaming Quick Search / URL Launch
-    function launchStreaming(service) {
-      const title = els.songTitleInput.value.trim();
-      const firstLine = (els.lyricsInput.value.split('\n')[0] || '').replace(/\//g, ' ').trim();
-      const query = encodeURIComponent(title || firstLine || 'K-POP rap instrumental');
-
-      let url = '';
-      if (service === 'apple') url = `https://music.apple.com/jp/search?term=${query}`;
-      else if (service === 'spotify') url = `https://open.spotify.com/search/${query}`;
-      else if (service === 'ytmusic') url = `https://music.youtube.com/search?q=${query}`;
-
-      if (url) window.open(url, '_blank', 'noopener,noreferrer');
-    }
-
-    function openSavedReferenceUrl() {
-      const raw = els.refUrlInput.value.trim();
-      if (!raw) {
-        showToast('共有URLが入力されていません');
-        return;
-      }
-      if (!/^https?:\/\//i.test(raw)) {
-        showToast('https:// から始まるURLを入力してください');
-        return;
-      }
-      window.open(raw, '_blank', 'noopener,noreferrer');
-    }
-
-    // Sample & New Song Handlers
-    function applySample(idx) {
-      const s = SAMPLES[idx];
-      if (!s) return;
-      els.songTitleInput.value = s.title;
-      els.bpmInput.value = s.bpm;
-      els.refUrlInput.value = s.refUrl;
-      els.lyricsInput.value = s.lyrics;
-      analyzeLyrics();
-      showToast(`サンプル「${s.label}」を読み込みました`);
-    }
-
-    function createNewSong() {
-      els.songTitleInput.value = '';
-      els.bpmInput.value = 120;
-      els.refUrlInput.value = '';
-      els.lyricsInput.value = '';
-      linesData = [];
-      analyzeLyrics();
-      els.songTitleInput.focus();
-      showToast('新規曲を作成しました');
-    }
-
-    function initSamples() {
-      els.sampleChips.innerHTML = SAMPLES.map((s, idx) => `
-        <button
-          type="button"
-          data-sample-idx="${idx}"
-          class="sample-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/80 active:scale-95 transition"
-        >
-          ${escapeHtml(s.label)}
-        </button>
-      `).join('');
-
-      els.sampleChips.querySelectorAll('.sample-btn').forEach(btn => {
-        btn.addEventListener('click', () => applySample(Number(btn.dataset.sampleIdx)));
-      });
-    }
-
-    // Bind Events
-    els.lyricsInput.addEventListener('input', analyzeLyrics);
-    els.clearLyricsBtn.addEventListener('click', () => {
-      els.lyricsInput.value = '';
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      setSpeakUi(false);
-      analyzeLyrics();
     });
 
-    els.saveSongBtn.addEventListener('click', saveCurrentSong);
-    els.newSongBtn.addEventListener('click', createNewSong);
-    els.toggleSongListBtn.addEventListener('click', () => {
-      const willShow = els.savedSongsPanel.classList.contains('hidden');
-      if (willShow) renderSavedSongsList();
-      els.savedSongsPanel.classList.toggle('hidden');
+    el.resetMarksBtn.addEventListener('click', () => {
+      state.marks = {};
+      renderFlow();
+      el.statusBar.textContent = '調整マークをリセットしました';
     });
 
-    els.openRefUrlBtn.addEventListener('click', openSavedReferenceUrl);
-    document.querySelectorAll('.stream-btn').forEach(btn => {
-      btn.addEventListener('click', () => launchStreaming(btn.dataset.stream));
+    el.saveSongBtn.addEventListener('click', saveCurrentSong);
+
+    el.openSongsBtn.addEventListener('click', () => {
+      renderSongsModal();
+      el.songsModal.classList.add('open');
     });
 
-    els.speakBtn.addEventListener('click', toggleSpeak);
-    document.querySelectorAll('.rate-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        speechRate = parseFloat(btn.dataset.rate);
-        document.querySelectorAll('.rate-pill').forEach(b => {
-          b.className = 'rate-pill px-2.5 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-400 border border-zinc-700 transition';
-        });
-        btn.className = 'rate-pill px-2.5 py-2 rounded-xl text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/40 transition';
-        showToast(speechRate < 0.9 ? '読み上げ速度：ゆっくり' : '読み上げ速度：標準');
-      });
+    el.closeSongsBtn.addEventListener('click', () => {
+      el.songsModal.classList.remove('open');
     });
 
-    els.tapBpmBtn.addEventListener('click', handleTapBpm);
-    els.metroToggleBtn.addEventListener('click', () => {
-      if (metroTimer) stopMetronome();
-      else startMetronome();
-    });
-    els.bpmInput.addEventListener('change', () => {
-      if (metroTimer) startMetronome();
-    });
+    el.songsList.addEventListener('click', e => {
+      const loadTitle = e.target.getAttribute('data-load');
+      const delTitle = e.target.getAttribute('data-del');
+      const songs = loadSongs();
 
-    document.querySelectorAll('.tapmode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        tapMode = btn.dataset.tapmode;
-        document.querySelectorAll('.tapmode-btn').forEach(b => {
-          b.className = 'tapmode-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 active:scale-95 transition';
-        });
-        btn.className = 'tapmode-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-violet-600 text-white active:scale-95 transition';
-        renderFlowBoard();
-      });
-    });
+      if (loadTitle && songs[loadTitle]) {
+        const s = songs[loadTitle];
+        el.songTitle.value = s.title || loadTitle;
+        el.artistInput.value = s.artist || '';
+        el.bpmInput.value = s.bpm || 120;
+        el.refUrlInput.value = s.refUrl || '';
+        el.lyricsInput.value = s.lyrics || '';
+        state.marks = s.marks || {};
+        renderFlow();
+        el.songsModal.classList.remove('open');
+        el.statusBar.textContent = `「${loadTitle}」を読み込みました`;
+      }
 
-    els.kanaToggleBtn.addEventListener('click', () => {
-      showKana = !showKana;
-      els.kanaToggleBtn.textContent = showKana ? 'カナ: ON' : 'カナ: OFF';
-      els.kanaToggleBtn.className = showKana
-        ? 'px-2.5 py-2 rounded-xl text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/40 active:scale-95 transition'
-        : 'px-2.5 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-400 border border-zinc-700 active:scale-95 transition';
-      renderFlowBoard();
+      if (delTitle && songs[delTitle]) {
+        delete songs[delTitle];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+        renderSongsModal();
+      }
     });
 
-    els.copyFormattedBtn.addEventListener('click', copyFormattedLyrics);
-
-    els.focusModeBtn.addEventListener('click', () => {
-      focusMode = !focusMode;
-      els.setupPanels.classList.toggle('hidden', focusMode);
-      els.focusModeBtn.textContent = focusMode ? '✎ 編集・設定へ戻る' : '🎤 練習集中表示';
-      els.focusModeBtn.className = focusMode
-        ? 'px-3 py-2 rounded-xl text-xs font-bold bg-violet-600 text-white active:scale-95 transition shrink-0'
-        : 'px-3 py-2 rounded-xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 active:scale-95 transition shrink-0';
+    el.newSongBtn.addEventListener('click', () => {
+      el.songTitle.value = '';
+      el.artistInput.value = '';
+      el.refUrlInput.value = '';
+      el.lyricsInput.value = '';
+      state.marks = {};
+      renderFlow();
+      el.statusBar.textContent = '新規作成状態にしました';
     });
 
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.getVoices();
-      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-    }
-
-    // Initialization
-    updateSavedCount();
-    initSamples();
-    applySample(0);
+    // 初期描画
+    renderFlow();
   </script>
 </body>
 </html>
